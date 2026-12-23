@@ -6,7 +6,7 @@ from .messages import TEXT, detect_language, say
 from .tms import TMSError, reattempt_date
 from .understand import understand
 
-YES = r"\b(yes|y|ok|okay|correct|haan|ha|sahi)\b|हाँ|हां|सही|ஆம்|சரி"
+YES = r"\b(yes|y|ok|okay|correct|haan|han|haa|ha|sahi)\b|हाँ|हां|सही|ஆம்|சரி"
 NO = r"\b(no|n|nahi|wrong|galat)\b|नहीं|गलत|இல்லை|தவறு"
 
 
