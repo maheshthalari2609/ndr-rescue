@@ -61,6 +61,15 @@ def reply(state, text, tms):
                     else "CUSTOMER_NOT_REACHABLE")]
     elif state["confirming"] and re.search(YES, text.lower()):
         return save(state, tms)
+    elif re.search(YES, text.lower()) or re.search(NO, text.lower()):
+        if draft:                                # we are still collecting details
+            return next_question(state, tms)
+        if state["reason"] == "CUSTOMER_REFUSED":
+            if re.search(NO, text.lower()):      # "no, I don't want it"
+                state["draft"] = {"action": "rto"}
+                return next_question(state, tms)
+            return [say(state, "CUSTOMER_NOT_REACHABLE")]
+        return [say(state, "redirect")]
     else:
         return [say(state, "redirect")]
     return next_question(state, tms)

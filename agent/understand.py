@@ -20,7 +20,7 @@ ADDRESS = ["address", "house no", "ghar ka number", "पता", "முகவ�
 
 # Order matters: "day after tomorrow" must be checked before "tomorrow".
 DAYS = [(2, ["day after tomorrow", "parso", "परसों", "நாளை மறுநாள்"]),
-        (1, ["tomorrow", "kal ", "कल ", "நாளை"]),
+        (1, ["tomorrow", "kal ", "kaal ", "कल ", "நாளை"]),
         (0, ["today", "aaj ", "आज ", "இன்று"])]
 SLOTS = {"morning": ["morning", "subah", "सुबह", "காலை"],
          "afternoon": ["afternoon", "dopahar", "दोपहर", "மதியம்"],
