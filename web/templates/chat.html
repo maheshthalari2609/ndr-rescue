@@ -48,7 +48,7 @@ document.getElementById("start").onclick = async () => {
   input.disabled = send.disabled = !ok;
 };
 
-// every 5 seconds, show any new message from the ops team
+// every 5 seconds, show any reminder or message from the ops team
 let shown = 0;
 setInterval(async () => {
   if (input.disabled) return;

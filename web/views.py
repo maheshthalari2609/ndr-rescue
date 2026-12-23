@@ -12,6 +12,7 @@ from agent.privacy import mask
 from agent.tms import TMSClient, TMSError
 
 from .models import Conversation
+from .reminders import remind_if_due
 
 
 def home(request):
@@ -94,10 +95,13 @@ def chat_message(request):
 
 
 def chat_poll(request):
-    """Messages typed by the ops team, so the customer page can show them."""
+    """Ops messages and reminders, so the customer page can show them."""
     number = request.get_signed_cookie("chat", default=None)
     conversation = get_object_or_404(Conversation, id=number)
-    return answer(conversation, [m["text"] for m in conversation.messages if m.get("ops")])
+    remind_if_due(conversation.id)
+    conversation.refresh_from_db()
+    return answer(conversation, [m["text"] for m in conversation.messages
+                                 if m.get("ops") or m.get("reminder")])
 
 
 # ---- test hooks used by the judges ----

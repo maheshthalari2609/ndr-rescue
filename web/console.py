@@ -6,6 +6,7 @@ from django.conf import settings
 from django.shortcuts import get_object_or_404, redirect, render
 
 from .models import Conversation
+from .reminders import remind_if_due
 
 RESCUE = ("reattempt", "address_update", "prepaid")     # a return is not a rescue
 STATUSES = ["open", "resolved", "needs_ops", "human", "closed", "opted_out"]
@@ -45,6 +46,8 @@ def metrics(rows):
 def listing(request):
     if not logged_in(request):
         return redirect("/ops/login")
+    for c in Conversation.objects.all():
+        remind_if_due(c.id)
     rows = list(Conversation.objects.order_by("-id"))
     status = request.GET.get("status", "")
     brand = request.GET.get("brand", "")

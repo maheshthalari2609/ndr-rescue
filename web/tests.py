@@ -2,6 +2,7 @@ from unittest.mock import patch
 
 from django.test import TestCase, override_settings
 from web.models import Conversation
+from web.reminders import remind_if_due
 
 from agent.fake_tms import FakeTMS
 
@@ -45,3 +46,18 @@ class ConsoleTests(TestCase):
         self.client.post(f"/ops/{chat.id}", {"takeover": ""})
         self.client.post(f"/ops/{chat.id}", {"text": "Hello from ops"})
         self.assertContains(self.client.get(f"/ops/{chat.id}"), "Hello from ops")
+
+
+@override_settings(REMIND_AFTER_SECONDS=0)
+class ReminderTests(TestCase):
+    def test_one_reminder_then_ops(self):
+        chat = Conversation(tms_api_key="k", state={
+            "awb": "A1", "status": "open", "language": "en", "reminded": False})
+        chat.log("Conversation started")
+        chat.save()
+        remind_if_due(chat.id)
+        remind_if_due(chat.id)
+        remind_if_due(chat.id)
+        chat.refresh_from_db()
+        self.assertEqual(len(chat.messages), 1)
+        self.assertEqual(chat.state["status"], "needs_ops")
