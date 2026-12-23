@@ -1,0 +1,27 @@
+import os
+from pathlib import Path
+
+BASE_DIR = Path(__file__).resolve().parent.parent
+
+# On your laptop, secrets come from .env. On the host, from its settings page.
+env_file = BASE_DIR / ".env"
+if env_file.exists():
+    for line in env_file.read_text().splitlines():
+        name, _, value = line.partition("=")
+        os.environ.setdefault(name.strip(), value.strip())
+
+DEBUG = os.environ.get("DEBUG") == "1"
+SECRET_KEY = os.environ.get("SECRET_KEY", "local-only-key")
+ALLOWED_HOSTS = ["*"]
+ROOT_URLCONF = "web.urls"
+INSTALLED_APPS = ["web"]
+DATABASES = {"default": {"ENGINE": "django.db.backends.sqlite3",
+                         "NAME": BASE_DIR / "db.sqlite3"}}
+TEMPLATES = [{"BACKEND": "django.template.backends.django.DjangoTemplates",
+              "APP_DIRS": True}]
+DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
+USE_TZ = True
+
+# The test hooks only work when this flag is set
+EVAL_HOOKS = os.environ.get("EVAL_HOOKS") == "1"
+TMS_API_KEY = os.environ.get("TMS_API_KEY", "")

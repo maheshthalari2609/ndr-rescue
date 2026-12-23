@@ -1,0 +1,61 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dellivery chat</title>
+<style>
+  body { font-family: sans-serif; max-width: 420px; margin: auto; background: #e5ddd5; padding: 12px; }
+  h3 { background: #075e54; color: white; padding: 12px; margin: 0; }
+  #box { height: 60vh; overflow-y: auto; padding: 8px 0; }
+  p { background: white; padding: 8px 12px; border-radius: 8px; width: fit-content; max-width: 85%; }
+  p.me { background: #dcf8c6; margin-left: auto; }
+  input { width: 70%; padding: 10px; }
+  button { padding: 10px; }
+</style>
+<h3>Dellivery (demo customer chat)</h3>
+<div id="box"></div>
+<input id="text" placeholder="Type a message" disabled>
+<button id="send" disabled>Send</button>
+<button id="start">Start chat</button>
+<script>
+const box = document.getElementById("box");
+const input = document.getElementById("text");
+const send = document.getElementById("send");
+
+function show(text, who) {
+  const p = document.createElement("p");
+  p.textContent = text;           // textContent: typed HTML is never run
+  p.className = who;
+  box.appendChild(p);
+  box.scrollTop = box.scrollHeight;
+}
+
+async function post(url, data) {
+  try {
+    const response = await fetch(url, {method: "POST", body: JSON.stringify(data)});
+    const result = await response.json();
+    (result.messages || [{text: result.error}]).forEach(m => show(m.text, ""));
+    return response.ok;
+  } catch (error) {
+    show("Something went wrong. Please try again.", "");
+    return false;
+  }
+}
+
+document.getElementById("start").onclick = async () => {
+  box.innerHTML = "";
+  const ok = await post("/api/chat/start", {});
+  input.disabled = send.disabled = !ok;
+};
+
+async function sendMessage() {
+  const text = input.value.trim();
+  if (!text || send.disabled) return;
+  input.value = "";
+  show(text, "me");
+  send.disabled = true;           // one message at a time
+  await post("/api/chat/message", {text});
+  send.disabled = false;
+}
+send.onclick = sendMessage;
+input.onkeydown = e => { if (e.key === "Enter") sendMessage(); };
+</script>

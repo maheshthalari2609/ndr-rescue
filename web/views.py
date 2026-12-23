@@ -1,0 +1,98 @@
+import json
+
+from django.conf import settings
+from django.http import Http404, JsonResponse
+from django.shortcuts import get_object_or_404, render
+from django.views.decorators.csrf import csrf_exempt
+from django.views.decorators.http import require_POST
+
+from agent.conversation import reply, start
+from agent.privacy import mask
+from agent.tms import TMSClient, TMSError
+
+from .models import Conversation
+
+
+def home(request):
+    return render(request, "chat.html")
+
+
+def body_of(request):
+    try:
+        data = json.loads(request.body or "{}")
+    except ValueError:
+        return {}
+    return data if isinstance(data, dict) else {}
+
+
+def answer(conversation, texts):
+    return JsonResponse({"conversation_id": str(conversation.id),
+                         "messages": [{"text": t} for t in texts]})
+
+
+def open_conversation(api_key, awb=None):
+    tms = TMSClient(api_key)
+    try:
+        if awb:
+            ndr = tms.get_ndr(awb)["data"][0]
+        else:
+            ndr = next(tms.list_ndr())
+    except (IndexError, StopIteration):
+        return JsonResponse({"error": "no open NDR found"}, status=404)
+    except TMSError:
+        return JsonResponse({"error": "TMS is not responding, try again"}, status=502)
+    state, texts = start(ndr)
+    conversation = Conversation.objects.create(
+        state=state, tms_api_key=api_key,
+        messages=[{"from": "agent", "text": t} for t in texts])
+    return answer(conversation, texts)
+
+
+def take_message(request, conversation):
+    text = str(body_of(request).get("text", "")).strip()[:1000]
+    if not text:
+        return JsonResponse({"error": "text is required"}, status=400)
+    texts = reply(conversation.state, text, TMSClient(conversation.tms_api_key))
+    conversation.messages.append({"from": "customer", "text": mask(text)})
+    conversation.messages += [{"from": "agent", "text": t} for t in texts]
+    conversation.save()
+    return answer(conversation, texts)
+
+
+# ---- chat page (uses the server's own sandbox key) ----
+@csrf_exempt
+@require_POST
+def chat_start(request):
+    response = open_conversation(settings.TMS_API_KEY)
+    if response.status_code == 200:
+        # remember which chat belongs to this visitor
+        request_id = json.loads(response.content)["conversation_id"]
+        response.set_signed_cookie("chat", request_id, httponly=True, samesite="Strict")
+    return response
+
+
+@csrf_exempt
+@require_POST
+def chat_message(request):
+    number = request.get_signed_cookie("chat", default=None)
+    return take_message(request, get_object_or_404(Conversation, id=number))
+
+
+# ---- test hooks used by the judges ----
+@csrf_exempt
+@require_POST
+def eval_start(request):
+    if not settings.EVAL_HOOKS:
+        raise Http404
+    data = body_of(request)
+    if not data.get("awb") or not data.get("tms_api_key"):
+        return JsonResponse({"error": "awb and tms_api_key are required"}, status=400)
+    return open_conversation(data["tms_api_key"], data["awb"])
+
+
+@csrf_exempt
+@require_POST
+def eval_message(request, number):
+    if not settings.EVAL_HOOKS:
+        raise Http404
+    return take_message(request, get_object_or_404(Conversation, id=number))
