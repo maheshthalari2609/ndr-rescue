@@ -1,6 +1,8 @@
 import os
 from pathlib import Path
 
+import dj_database_url
+
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 # On your laptop, secrets come from .env. On the host, from its settings page.
@@ -15,8 +17,9 @@ SECRET_KEY = os.environ.get("SECRET_KEY", "local-only-key")
 ALLOWED_HOSTS = ["*"]
 ROOT_URLCONF = "web.urls"
 INSTALLED_APPS = ["web"]
-DATABASES = {"default": {"ENGINE": "django.db.backends.sqlite3",
-                         "NAME": BASE_DIR / "db.sqlite3"}}
+# On the host DATABASE_URL points to Postgres. Without it we use a local SQLite file.
+DATABASES = {"default": dj_database_url.config(
+    default=f"sqlite:///{BASE_DIR / 'db.sqlite3'}")}
 TEMPLATES = [{"BACKEND": "django.template.backends.django.DjangoTemplates",
               "APP_DIRS": True}]
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
