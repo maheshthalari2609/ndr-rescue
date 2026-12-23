@@ -1,0 +1,15 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<style>body{font-family:sans-serif;max-width:900px;margin:auto;padding:12px}table{width:100%;border-collapse:collapse}
+td,th{border-bottom:1px solid #ddd;padding:8px;text-align:left}input,select,button{padding:8px}
+.card{display:inline-block;border:1px solid #ddd;border-radius:8px;padding:10px 16px;margin:0 8px 8px 0}.wrap{overflow-x:auto}</style><title>Chat {{ chat.id }}</title>
+<p><a href="/ops">Back to list</a> | <a href="/ops/{{ chat.id }}">Refresh</a></p>
+<h2>{{ chat.state.brand }} - {{ chat.state.awb }} ({{ chat.state.status }})</h2>
+<h3>Conversation</h3>
+{% for m in chat.messages %}<p><b>{% if m.ops %}ops{% else %}{{ m.from }}{% endif %}:</b> {{ m.text }}</p>{% endfor %}
+{% if chat.state.status == "human" %}
+<form method="post"><input name="text" placeholder="Reply as ops team" required> <button>Send</button></form>
+{% elif chat.state.status != "opted_out" %}
+<form method="post"><button name="takeover">Take over this chat</button></form>
+{% else %}<p>Customer opted out. No messages can be sent.</p>{% endif %}
+<h3>Shipment timeline (UTC)</h3>
+<ul>{% for e in timeline %}<li>{{ e.at|slice:":19" }} - {{ e.text }}</li>{% endfor %}</ul>

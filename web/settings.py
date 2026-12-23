@@ -25,6 +25,8 @@ TEMPLATES = [{"BACKEND": "django.template.backends.django.DjangoTemplates",
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 USE_TZ = True
 
+OPS_PASSWORD = os.environ.get("OPS_PASSWORD", "")
+
 # The test hooks only work when this flag is set
 EVAL_HOOKS = os.environ.get("EVAL_HOOKS") == "1"
 TMS_API_KEY = os.environ.get("TMS_API_KEY", "")

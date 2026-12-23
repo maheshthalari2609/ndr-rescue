@@ -43,9 +43,21 @@ async function post(url, data) {
 
 document.getElementById("start").onclick = async () => {
   box.innerHTML = "";
+  shown = 0;
   const ok = await post("/api/chat/start", {});
   input.disabled = send.disabled = !ok;
 };
+
+// every 5 seconds, show any new message from the ops team
+let shown = 0;
+setInterval(async () => {
+  if (input.disabled) return;
+  const response = await fetch("/api/chat/poll");
+  if (!response.ok) return;
+  const result = await response.json();
+  result.messages.slice(shown).forEach(m => show(m.text, ""));
+  shown = result.messages.length;
+}, 5000);
 
 async function sendMessage() {
   const text = input.value.trim();

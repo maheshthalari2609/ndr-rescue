@@ -3,6 +3,7 @@ import json
 from django.conf import settings
 from django.http import Http404, JsonResponse
 from django.shortcuts import get_object_or_404, render
+from django.utils import timezone
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_POST
 
@@ -42,9 +43,13 @@ def open_conversation(api_key, awb=None):
     except TMSError:
         return JsonResponse({"error": "TMS is not responding, try again"}, status=502)
     state, texts = start(ndr)
-    conversation = Conversation.objects.create(
+    conversation = Conversation(
         state=state, tms_api_key=api_key,
         messages=[{"from": "agent", "text": t} for t in texts])
+    conversation.log("Conversation started, reason: " + state["reason"])
+    for t in texts:
+        conversation.log("Agent: " + t)
+    conversation.save()
     return answer(conversation, texts)
 
 
@@ -52,9 +57,19 @@ def take_message(request, conversation):
     text = str(body_of(request).get("text", "")).strip()[:1000]
     if not text:
         return JsonResponse({"error": "text is required"}, status=400)
+    before = conversation.state["status"]
     texts = reply(conversation.state, text, TMSClient(conversation.tms_api_key))
     conversation.messages.append({"from": "customer", "text": mask(text)})
     conversation.messages += [{"from": "agent", "text": t} for t in texts]
+    conversation.log("Customer: " + mask(text))
+    for t in texts:
+        conversation.log("Agent: " + t)
+    status = conversation.state["status"]
+    if status != before:
+        conversation.log(f"Status changed: {before} -> {status}")
+    if status == "resolved" and before != "resolved":
+        conversation.resolved_at = timezone.now()
+        conversation.log("Saved to TMS: " + conversation.state["draft"]["action"])
     conversation.save()
     return answer(conversation, texts)
 
@@ -76,6 +91,13 @@ def chat_start(request):
 def chat_message(request):
     number = request.get_signed_cookie("chat", default=None)
     return take_message(request, get_object_or_404(Conversation, id=number))
+
+
+def chat_poll(request):
+    """Messages typed by the ops team, so the customer page can show them."""
+    number = request.get_signed_cookie("chat", default=None)
+    conversation = get_object_or_404(Conversation, id=number)
+    return answer(conversation, [m["text"] for m in conversation.messages if m.get("ops")])
 
 
 # ---- test hooks used by the judges ----

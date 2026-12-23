@@ -38,6 +38,8 @@ def reply(state, text, tms):
             state["opt_out_pending"] = True      # ops must retry this
         state["status"] = "opted_out"
         return [say(state, "stopped")]
+    if state["status"] == "human":
+        return []                       # a person is replying, the bot stays quiet
     if state["status"] != "open":
         return [say(state, "team")]     # closed, or a human has taken over
     if action == "close_politely":

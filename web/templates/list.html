@@ -1,0 +1,23 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<style>body{font-family:sans-serif;max-width:900px;margin:auto;padding:12px}table{width:100%;border-collapse:collapse}
+td,th{border-bottom:1px solid #ddd;padding:8px;text-align:left}input,select,button{padding:8px}
+.card{display:inline-block;border:1px solid #ddd;border-radius:8px;padding:10px 16px;margin:0 8px 8px 0}.wrap{overflow-x:auto}</style><title>Ops console</title>
+<meta http-equiv="refresh" content="15">
+<h2>Ops console (updates every 15 seconds)</h2>
+<div class="card">Contacted <b>{{ metrics.contacted }}</b></div>
+<div class="card">Resolved <b>{{ metrics.resolved }}</b></div>
+<div class="card">Rescued <b>{{ metrics.rescued }}%</b></div>
+<div class="card">Avg minutes to resolve <b>{{ metrics.minutes }}</b></div>
+<form>
+  <select name="status"><option value="">All statuses</option>
+    {% for s in statuses %}<option {% if s == status %}selected{% endif %}>{{ s }}</option>{% endfor %}</select>
+  <select name="brand"><option value="">All brands</option>
+    {% for b in brands %}<option {% if b == brand %}selected{% endif %}>{{ b }}</option>{% endfor %}</select>
+  <button>Filter</button>
+</form>
+<div class="wrap"><table>
+<tr><th>Chat</th><th>AWB</th><th>Brand</th><th>Reason</th><th>Status</th><th>Started (UTC)</th></tr>
+{% for c in rows %}<tr><td><a href="/ops/{{ c.id }}">Open #{{ c.id }}</a></td><td>{{ c.state.awb }}</td><td>{{ c.state.brand }}</td>
+<td>{{ c.state.reason }}</td><td>{{ c.state.status }}</td><td>{{ c.created|date:"d M H:i" }}</td></tr>
+{% empty %}<tr><td colspan="6">No conversations.</td></tr>{% endfor %}
+</table></div>

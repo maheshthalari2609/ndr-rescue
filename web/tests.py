@@ -1,6 +1,7 @@
 from unittest.mock import patch
 
 from django.test import TestCase, override_settings
+from web.models import Conversation
 
 from agent.fake_tms import FakeTMS
 
@@ -31,3 +32,16 @@ class HookTests(TestCase):
     @override_settings(EVAL_HOOKS=False)
     def test_hooks_can_be_switched_off(self):
         self.assertEqual(self.post("/api/eval/conversations", {}).status_code, 404)
+
+
+@override_settings(OPS_PASSWORD="test-pass")
+class ConsoleTests(TestCase):
+    def test_login_takeover_and_reply(self):
+        chat = Conversation.objects.create(tms_api_key="k", state={
+            "awb": "A1", "brand": "Plum", "reason": "X", "status": "open", "draft": {}})
+        self.assertEqual(self.client.get("/ops").status_code, 302)
+        self.client.post("/ops/login", {"password": "test-pass"})
+        self.assertContains(self.client.get("/ops"), "A1")
+        self.client.post(f"/ops/{chat.id}", {"takeover": ""})
+        self.client.post(f"/ops/{chat.id}", {"text": "Hello from ops"})
+        self.assertContains(self.client.get(f"/ops/{chat.id}"), "Hello from ops")
