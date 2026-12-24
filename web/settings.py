@@ -30,6 +30,9 @@ OPS_PASSWORD = os.environ.get("OPS_PASSWORD", "")
 # Short for the demo. A real rollout would wait hours.
 REMIND_AFTER_SECONDS = int(os.environ.get("REMIND_AFTER_SECONDS", "120"))
 
+# Price of one outgoing message in rupees. The web chat costs nothing.
+MESSAGE_COST_INR = float(os.environ.get("MESSAGE_COST_INR", "0"))
+
 # The test hooks only work when this flag is set
 EVAL_HOOKS = os.environ.get("EVAL_HOOKS") == "1"
 TMS_API_KEY = os.environ.get("TMS_API_KEY", "")

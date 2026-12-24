@@ -2,6 +2,7 @@
 import unittest
 from datetime import date
 
+from agent.brands import BRANDS
 from agent.conversation import reply, start
 from agent.fake_tms import FakeTMS
 from agent.understand import understand
@@ -46,6 +47,19 @@ class HiddenCases(unittest.TestCase):
         self.assertEqual(writes, [])
         writes, _ = self.chat("today evening", "theek hai")
         self.assertEqual(writes[0][0], "reattempt")
+
+
+class BrandSettings(unittest.TestCase):
+    def test_limited_brand_goes_to_ops(self):
+        BRANDS["Limited"] = {"actions": ["reattempt"], "languages": ["en"]}
+        self.addCleanup(BRANDS.pop, "Limited")
+        tms = FakeTMS()
+        state, _ = start({"awb": "A", "ndr_id": "N", "reason_code": "COD_NOT_READY",
+                          "address": {"city": "x"}, "brand": "Limited",
+                          "customer": {"preferred_language": "ta"}})
+        self.assertEqual(state["language"], "en")
+        reply(state, "I will pay online", tms)
+        self.assertEqual((state["status"], tms.writes), ("needs_ops", []))
 
 
 if __name__ == "__main__":

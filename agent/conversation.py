@@ -3,6 +3,7 @@
 import re
 from datetime import datetime
 
+from .brands import language_for, settings_for
 from .messages import TEXT, detect_language, say
 from .tms import TMSError, reattempt_date
 from .understand import understand
@@ -18,11 +19,15 @@ def start(ndr):
              "city": ndr["address"]["city"], "brand": ndr["brand"],
              "language": language if language in ("en", "hi", "ta", "hinglish") else "en",
              "status": "open", "draft": {}, "confirming": False, "reminded": False}
+    state["language"] = language_for(state["brand"], state["language"])
     reason = state["reason"]
     if reason not in ("ADDRESS_ISSUE", "COD_NOT_READY", "CUSTOMER_REFUSED",
                       "FUTURE_DELIVERY_REQUESTED"):
         reason = "CUSTOMER_NOT_REACHABLE"
-    return state, [say(state, "start", brand=state["brand"]), say(state, reason)]
+    hello = say(state, "start", brand=state["brand"])
+    if settings_for(state["brand"])["tone"] == "friendly":
+        hello += " 😊"
+    return state, [hello, say(state, reason)]
 
 
 def reply(state, text, tms):
@@ -31,7 +36,8 @@ def reply(state, text, tms):
         return []                       # never message them again
     found = understand(text)
     action = found["action"]
-    state["language"] = detect_language(text, state["language"])
+    brand = state.get("brand")
+    state["language"] = language_for(brand, detect_language(text, state["language"]))
 
     if action == "opt_out":
         try:
@@ -49,6 +55,9 @@ def reply(state, text, tms):
         return [say(state, "close")]
     if action == "no_promise":
         return [say(state, "no_promise")]
+
+    if action != "redirect" and action not in settings_for(brand)["actions"]:
+        return hand_to_team(state)      # this brand does not let the agent do that
 
     draft = state["draft"]
     pin = re.search(r"(?<!\d)\d{6}(?!\d)", text)

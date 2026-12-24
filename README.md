@@ -35,7 +35,8 @@ On 24 Dec all 279 sample conversations with customer replies reached the expecte
 | M5 Ops console | Done: filters, chat view, takeover, metrics |
 | M6 Safety | Done: phone numbers and addresses hidden in stored chats and timeline, no third-party AI, no promises, STOP |
 | Contact every NDR within 30 minutes (client brief) | Not built: chats start on request |
-| Cost per rescued shipment | No model cost (no LLM); hosting and WhatsApp fees not measured |
+| G1 Eval harness and cost | `evaluate.py`; console shows cost per rescue = agent messages x `MESSAGE_COST_INR` / rescued (0 for web chat; hosting not included) |
+| G2 Per-brand settings | `agent/brands.py`: tone, allowed actions, languages. Only tone differs for the demo brands (boAt, Sugar Cosmetics) |
 
 ## Bonus features
 - Pincode serviceability check before an address is saved (try an unserved pincode on an address case).

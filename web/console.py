@@ -38,7 +38,10 @@ def metrics(rows):
     rescued = {c.state["awb"] for c in done if c.state["draft"].get("action") in RESCUE}
     times = [c.resolved_at - c.created for c in done if c.resolved_at]
     middle = median(times) if times else None
-    return {"contacted": len(contacted), "resolved": len(resolved),
+    # G1: no AI model is used, so the only running cost is the price per message
+    sent = sum(1 for c in rows for m in c.messages if m["from"] == "agent")
+    cost = (f"{sent * settings.MESSAGE_COST_INR / len(rescued):.2f}" if rescued else "-")
+    return {"cost": cost, "contacted": len(contacted), "resolved": len(resolved),
             "rescued": round(100 * len(rescued) / len(contacted)) if contacted else 0,
             "minutes": round(middle.total_seconds() / 60, 1) if times else "-"}
 

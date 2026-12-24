@@ -12,6 +12,7 @@
 | `agent/understand.py` | One message to a structured action, plain rules |
 | `agent/conversation.py` | Collect details, confirm, save |
 | `agent/messages.py` | Replies in each language |
+| `agent/brands.py` | Tone, allowed actions and languages per brand |
 | `agent/tms.py` | TMS calls: rate limit, retries, pagination, idempotency |
 | `agent/privacy.py` | Hides phone numbers and addresses |
 | `web/views.py` | Chat API and the judges' test hooks |
