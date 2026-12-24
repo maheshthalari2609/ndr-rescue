@@ -32,11 +32,16 @@ On 24 Dec all 279 sample conversations with customer replies reached the expecte
 | M3 Conversation agent | Done: four languages, pincode check, confirmation, one reminder |
 | M4 Write-back and timeline | Done |
 | M5 Ops console | Done: filters, chat view, takeover, metrics |
-| M6 Safety | Partial: phone numbers masked, no third-party AI, no promises, STOP. Typed addresses are kept in the chat history |
+| M6 Safety | Done: phone numbers and addresses hidden in stored chats and timeline, no third-party AI, no promises, STOP |
 | Contact every NDR within 30 minutes (client brief) | Not built: chats start on request |
 | Cost per rescued shipment | No model cost (no LLM); hosting and WhatsApp fees not measured |
 
+## Bonus features
+- Pincode serviceability check before an address is saved (try an unserved pincode on an address case).
+- Replies in Tamil script and Hindi (Devanagari) script.
+
 ## Known limits
+- Addresses are free text, so a message that looks like one is hidden completely. The address is held only until it is saved to the TMS.
 - The reminder is checked when the chat page or console asks for data, as there is no background worker.
 - STOP is remembered per shipment, not per phone number.
 - The rate limit is counted inside one server process.

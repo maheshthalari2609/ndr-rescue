@@ -8,7 +8,7 @@ from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_POST
 
 from agent.conversation import reply, start
-from agent.privacy import mask
+from agent.privacy import mask_customer, mask_reply
 from agent.tms import TMSClient, TMSError
 
 from .models import Conversation
@@ -65,17 +65,23 @@ def take_message(request, conversation):
         return JsonResponse({"error": "text is required"}, status=400)
     before = conversation.state["status"]
     texts = reply(conversation.state, text, TMSClient(conversation.tms_api_key))
-    conversation.messages.append({"from": "customer", "text": mask(text)})
-    conversation.messages += [{"from": "agent", "text": t} for t in texts]
-    conversation.log("Customer: " + mask(text))
-    for t in texts:
+    # the customer gets the full replies; we store them with the address hidden
+    draft = conversation.state["draft"]
+    kept = mask_customer(text, conversation.state["reason"])
+    safe = [mask_reply(t, draft) for t in texts]
+    conversation.messages.append({"from": "customer", "text": kept})
+    conversation.messages += [{"from": "agent", "text": t} for t in safe]
+    conversation.log("Customer: " + kept)
+    for t in safe:
         conversation.log("Agent: " + t)
     status = conversation.state["status"]
     if status != before:
         conversation.log(f"Status changed: {before} -> {status}")
     if status == "resolved" and before != "resolved":
         conversation.resolved_at = timezone.now()
-        conversation.log("Saved to TMS: " + conversation.state["draft"]["action"])
+        conversation.log("Saved to TMS: " + draft["action"])
+        for field in ("line1", "landmark", "pincode"):
+            draft.pop(field, None)          # the TMS has it now, we do not need it
     conversation.save()
     return answer(conversation, texts)
 

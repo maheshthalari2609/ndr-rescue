@@ -49,7 +49,7 @@ The console's "rescued %" counts fixes saved to the TMS, not parcels delivered. 
 | Message misunderstood | Wrong reschedule | Customer confirms first; unclear messages are asked again |
 | TMS saves a write but the reply is lost | Double reschedule | Every retry uses the same idempotency key |
 | TMS is down | Customer thinks it is booked | Agent hands to ops and does not say "done" |
-| Personal data in logs | Privacy harm | Phone numbers are masked; addresses are not yet masked in the chat history |
+| Personal data in logs | Privacy harm | Phone numbers are masked and address messages are hidden in stored chats |
 | Customer does not want messages | Complaints | "STOP" opts out |
 | Free hosting sleeps | Slow first reply, late reminders | Paid server and a scheduled job in a real rollout |
 

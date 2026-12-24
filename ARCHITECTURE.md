@@ -13,7 +13,7 @@
 | `agent/conversation.py` | Collect details, confirm, save |
 | `agent/messages.py` | Replies in each language |
 | `agent/tms.py` | TMS calls: rate limit, retries, pagination, idempotency |
-| `agent/privacy.py` | Masks phone numbers |
+| `agent/privacy.py` | Hides phone numbers and addresses |
 | `web/views.py` | Chat API and the judges' test hooks |
 | `web/console.py` | Ops console and metrics |
 | `web/reminders.py` | One reminder, then hand to ops |
@@ -27,4 +27,4 @@
 - **Polling instead of webhooks:** the TMS engineer said the webhook drops events.
 
 ## For a real rollout
-A scheduled job to contact new NDRs, real WhatsApp, delivery-status tracking for RTO rate, per-person ops logins and address masking.
+A scheduled job to contact new NDRs, real WhatsApp, delivery-status tracking for RTO rate, and per-person ops logins.

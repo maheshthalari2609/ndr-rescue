@@ -4,6 +4,7 @@ from django.test import TestCase, override_settings
 from web.models import Conversation
 from web.reminders import remind_if_due
 from web.views import open_conversation
+from agent.privacy import mask_customer, mask_reply
 
 from agent.fake_tms import FakeTMS
 
@@ -68,3 +69,12 @@ class StopTests(TestCase):
     def test_no_new_chat_after_stop(self):
         Conversation.objects.create(tms_api_key="k", state={"awb": "A1", "status": "opted_out"})
         self.assertEqual(open_conversation("k", "A1").status_code, 409)
+
+
+class PrivacyTests(TestCase):
+    def test_address_is_hidden(self):
+        typed = "It is Flat 302, Sector 21, near SBI ATM, pincode 560038"
+        self.assertEqual(mask_customer(typed, "ADDRESS_ISSUE"), "[ADDRESS HIDDEN]")
+        self.assertEqual(mask_customer("yes", "ADDRESS_ISSUE"), "yes")
+        shown = mask_reply("New address Flat 302, 560038", {"line1": "Flat 302", "pincode": "560038"})
+        self.assertEqual(shown, "New address [HIDDEN], [HIDDEN]")
