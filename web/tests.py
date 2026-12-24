@@ -3,6 +3,7 @@ from unittest.mock import patch
 from django.test import TestCase, override_settings
 from web.models import Conversation
 from web.reminders import remind_if_due
+from web.views import open_conversation
 
 from agent.fake_tms import FakeTMS
 
@@ -61,3 +62,9 @@ class ReminderTests(TestCase):
         chat.refresh_from_db()
         self.assertEqual(len(chat.messages), 1)
         self.assertEqual(chat.state["status"], "needs_ops")
+
+
+class StopTests(TestCase):
+    def test_no_new_chat_after_stop(self):
+        Conversation.objects.create(tms_api_key="k", state={"awb": "A1", "status": "opted_out"})
+        self.assertEqual(open_conversation("k", "A1").status_code, 409)

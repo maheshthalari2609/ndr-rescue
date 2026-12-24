@@ -34,11 +34,16 @@ def answer(conversation, texts):
 
 def open_conversation(api_key, awb=None):
     tms = TMSClient(api_key)
+    # STOP means never again: remember the shipments that opted out
+    stopped = {c.state["awb"] for c in Conversation.objects.filter(
+        tms_api_key=api_key, state__status="opted_out")}
+    if awb in stopped:
+        return JsonResponse({"error": "customer opted out"}, status=409)
     try:
         if awb:
             ndr = tms.get_ndr(awb)["data"][0]
         else:
-            ndr = next(tms.list_ndr())
+            ndr = next(n for n in tms.list_ndr() if n["awb"] not in stopped)
     except (IndexError, StopIteration):
         return JsonResponse({"error": "no open NDR found"}, status=404)
     except TMSError:

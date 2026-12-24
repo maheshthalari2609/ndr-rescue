@@ -1,6 +1,6 @@
 """The ops console: list, metrics, one conversation, human takeover."""
 import hmac
-from datetime import timedelta
+from statistics import median
 
 from django.conf import settings
 from django.shortcuts import get_object_or_404, redirect, render
@@ -37,10 +37,10 @@ def metrics(rows):
     resolved = {c.state["awb"] for c in done}
     rescued = {c.state["awb"] for c in done if c.state["draft"].get("action") in RESCUE}
     times = [c.resolved_at - c.created for c in done if c.resolved_at]
-    average = sum(times, timedelta()) / len(times) if times else None
+    middle = median(times) if times else None
     return {"contacted": len(contacted), "resolved": len(resolved),
             "rescued": round(100 * len(rescued) / len(contacted)) if contacted else 0,
-            "minutes": round(average.total_seconds() / 60, 1) if average else "-"}
+            "minutes": round(middle.total_seconds() / 60, 1) if times else "-"}
 
 
 def listing(request):

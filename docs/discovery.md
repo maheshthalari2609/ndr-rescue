@@ -1,7 +1,7 @@
 # Discovery note: Dellivery NDR Rescue
 
 ## Problem
-Dellivery ships for 2,000 D2C brands. About 18% of cash-on-delivery (COD) orders fail on the first attempt. Each failure that becomes a return (RTO) costs the brand ₹150 to ₹200.
+Dellivery ships for 2,000 D2C brands. About 18% of cash-on-delivery (COD) orders fail on the first attempt. Each failure that becomes a return (RTO) costs the brand ₹150 to ₹200 in two-way freight, and brands are leaving over RTO rates.
 
 ## Users
 | User | What they need |
@@ -12,21 +12,19 @@ Dellivery ships for 2,000 D2C brands. About 18% of cash-on-delivery (COD) orders
 
 ## Today's process
 1. A delivery attempt fails and the TMS records an NDR with a reason.
-2. The ops team calls the customer by hand.
-3. The result has to be updated in the transport system.
+2. A 40-person desk in Gurugram calls customers from a spreadsheet.
+3. They reach about 35%, usually after the shipment is already marked for return.
 
-My assumption, to confirm with ops: manual calling is slow, misses unreachable customers and depends on the caller's language.
-
-## Success metrics
-| Metric | How it is measured | Proposed pilot target |
+## Success in 4 weeks (client's targets)
+| Metric | How it is measured | Target |
 |---|---|---|
-| RTO rate | Failed COD shipments that end as returns, compared with a group still called by hand | Lower than the calling group |
-| Re-attempt success | Re-attempts that end in delivery, divided by re-attempts booked | Set after week 1 baseline |
-| Reply rate | Customers who reply, divided by customers contacted | Set after week 1 baseline |
-| Wrong write-backs | Sample of chats checked by ops against the TMS | Zero |
-| Time to resolve | From first message to saved outcome | Under 1 day |
+| RTO rate on pilot brands | Failed COD shipments that end as returns | From 31% to below 24% |
+| Re-attempt success | Re-attempts delivered, divided by re-attempts booked | Above 70% |
+| Median time to resolve | From first message to saved outcome | Under 2 hours |
 
-The console's "rescued %" counts fixes saved to the TMS, not parcels delivered. Real success needs the delivery status after the re-attempt.
+I would also watch reply rate (against today's 35%), wrong write-backs (target zero) and cost per rescued shipment (ops wants a reason if above ₹10). The agent uses no paid AI model, so model cost is ₹0; real WhatsApp fees and hosting still need to be added.
+
+The console's "rescued %" counts fixes saved to the TMS, not parcels delivered. RTO rate and re-attempt success need the later delivery status.
 
 ## In scope
 - WhatsApp-style web chat in English, Hinglish, Hindi and Tamil.
@@ -41,7 +39,7 @@ The console's "rescued %" counts fixes saved to the TMS, not parcels delivered. 
 |---|---|
 | Real WhatsApp | The brief allows a web chat; the flow can be tested without it |
 | LLM for understanding | Rules are predictable and send no customer data outside; the cost is that unusual phrasing is missed |
-| Automatic outreach for every new NDR | The demo starts a chat on request |
+| Automatic outreach within 30 minutes | **Client asked for this; not built yet.** The demo starts a chat on request. Next step is a scheduled job that polls open NDRs, because the webhook drops events |
 | Refunds and discounts | The agent must never promise them |
 | Voice calls | Bonus item, after the core works |
 

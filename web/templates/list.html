@@ -7,7 +7,7 @@ td,th{border-bottom:1px solid #ddd;padding:8px;text-align:left}input,select,butt
 <div class="card">Contacted <b>{{ metrics.contacted }}</b></div>
 <div class="card">Resolved <b>{{ metrics.resolved }}</b></div>
 <div class="card">Rescued <b>{{ metrics.rescued }}%</b></div>
-<div class="card">Avg minutes to resolve <b>{{ metrics.minutes }}</b></div>
+<div class="card">Median minutes to resolve <b>{{ metrics.minutes }}</b></div>
 <form>
   <select name="status"><option value="">All statuses</option>
     {% for s in statuses %}<option {% if s == status %}selected{% endif %}>{{ s }}</option>{% endfor %}</select>
