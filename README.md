@@ -1,6 +1,51 @@
 # Dellivery NDR Rescue
 
-Step 1: understanding customer messages (rules, runs locally).
+A WhatsApp-style agent that rescues failed cash-on-delivery shipments and writes the result back to the TMS.
 
+- Live demo: https://ndr-rescue-s3hr.onrender.com
+- Ops console: https://ndr-rescue-s3hr.onrender.com/ops
+- Test login: the console password is given in the submission form (not stored in this public repo).
+- Free hosting sleeps when idle, so the first request can take about a minute.
+
+Try it: open the demo, click **Start chat**, type `kal subah`, then `haan`.
+
+## Run locally
+    pip install -r requirements.txt
+    copy .env.example .env      (Linux/Mac: cp) and fill in the values
+    python manage.py migrate
+    python manage.py runserver
+
+## Tests
+    python manage.py test web
+    python test_conversation.py
+    python test_tms.py
     python tests.py
-    python evaluate.py path/to/sample_conversations.jsonl
+    python evaluate.py sample_conversations.jsonl    (file from the pilot pack)
+
+On 24 Dec all 279 sample conversations with customer replies reached the expected outcome. The rules were written with this kind of data in mind, so unseen phrasing may do worse.
+
+## Feature status
+| Item | Status |
+|---|---|
+| M1 Discovery note | Done, `docs/discovery.md` |
+| M2 TMS integration | Done: retries with backoff, rate limit, pagination, idempotency keys |
+| M3 Conversation agent | Done: four languages, pincode check, confirmation, one reminder |
+| M4 Write-back and timeline | Done |
+| M5 Ops console | Done: filters, chat view, takeover, metrics |
+| M6 Safety | Partial: phone numbers masked, no third-party AI, no promises, STOP. Typed addresses are kept in the chat history |
+| Contact every NDR within 30 minutes (client brief) | Not built: chats start on request |
+| Cost per rescued shipment | No model cost (no LLM); hosting and WhatsApp fees not measured |
+
+## Known limits
+- The reminder is checked when the chat page or console asks for data, as there is no background worker.
+- STOP is remembered per shipment, not per phone number.
+- The rate limit is counted inside one server process.
+
+## AI usage log
+I used Claude (Anthropic) for this project.
+
+| Area | Claude's part | My part |
+|---|---|---|
+| Agent, TMS client, web app, console, tests | Wrote and tested much of the code | Added files, ran it, deployed, tested on the live link |
+| Bugs | Found causes and wrote fixes | Reported them from live testing (for example the spelling "kaal") |
+| Documents | Drafted | Reviewed |

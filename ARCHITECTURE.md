@@ -1,0 +1,30 @@
+# Architecture
+
+    TMS (NDR feed) -> Django app -> web chat (customer)
+          ^              |      \-> ops console (/ops)
+          |-- write-back-|
+                         v
+              Postgres (Neon), SQLite locally
+
+## Parts
+| File | Job |
+|---|---|
+| `agent/understand.py` | One message to a structured action, plain rules |
+| `agent/conversation.py` | Collect details, confirm, save |
+| `agent/messages.py` | Replies in each language |
+| `agent/tms.py` | TMS calls: rate limit, retries, pagination, idempotency |
+| `agent/privacy.py` | Masks phone numbers |
+| `web/views.py` | Chat API and the judges' test hooks |
+| `web/console.py` | Ops console and metrics |
+| `web/reminders.py` | One reminder, then hand to ops |
+| `web/models.py` | One row per conversation: state, messages, timeline |
+
+## Decisions and trade-offs
+- **Rules, not an LLM:** predictable, free, and no customer data leaves the server. Unusual phrasing is asked again.
+- **Confirm before booking, address change or return:** one extra message prevents wrong writes. STOP acts at once.
+- **Idempotency key built from NDR id and action:** a retry after a lost reply cannot book twice.
+- **Never say "done" unless the TMS accepted it:** otherwise the case goes to ops.
+- **Polling instead of webhooks:** the TMS engineer said the webhook drops events.
+
+## For a real rollout
+A scheduled job to contact new NDRs, real WhatsApp, delivery-status tracking for RTO rate, per-person ops logins and address masking.
