@@ -18,6 +18,7 @@ Try it: open the demo, click **Start chat**, type `kal subah`, then `haan`.
 ## Tests
     python manage.py test web
     python test_conversation.py
+    python test_hidden.py
     python test_tms.py
     python tests.py
     python evaluate.py sample_conversations.jsonl    (file from the pilot pack)
@@ -41,6 +42,7 @@ On 24 Dec all 279 sample conversations with customer replies reached the expecte
 - Replies in Tamil script and Hindi (Devanagari) script.
 
 ## Known limits
+- Day names, dates and "not tomorrow" are understood through word rules; unusual wording is asked again or may be misread, so every booking is confirmed first with the day name.
 - Addresses are free text, so a message that looks like one is hidden completely. The address is held only until it is saved to the TMS.
 - The reminder is checked when the chat page or console asks for data, as there is no background worker.
 - STOP is remembered per shipment, not per phone number.

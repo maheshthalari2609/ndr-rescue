@@ -1,13 +1,15 @@
 """The chat flow: understand -> collect details -> confirm -> write to TMS.
 `state` is a plain dictionary so it can be saved in a database."""
 import re
+from datetime import datetime
 
 from .messages import TEXT, detect_language, say
 from .tms import TMSError, reattempt_date
 from .understand import understand
 
-YES = r"\b(yes|y|ok|okay|correct|haan|han|haa|ha|sahi)\b|हाँ|हां|सही|ஆம்|சரி"
-NO = r"\b(no|n|nahi|wrong|galat)\b|नहीं|गलत|இல்லை|தவறு"
+YES = (r"\b(yes|yeah|yep|y|ok|okay|sure|correct|confirm|confirmed|haan|han|haa|ha|ji|sahi|"
+       r"theek|thik)\b|👍|हाँ|हां|सही|ठीक|ஆம்|சரி")
+NO = r"\b(no|nope|n|nahi|nahin|wrong|galat)\b|नहीं|गलत|இல்லை|தவறு"
 
 
 def start(ndr):
@@ -61,7 +63,8 @@ def reply(state, text, tms):
         state["draft"], state["confirming"] = {}, False
         return [say(state, state["reason"] if state["reason"] == "ADDRESS_ISSUE"
                     else "CUSTOMER_NOT_REACHABLE")]
-    elif state["confirming"] and re.search(YES, text.lower()):
+    elif (state["confirming"] and re.search(YES, text.lower())
+          and not re.search(NO, text.lower())):
         return save(state, tms)
     elif re.search(YES, text.lower()) or re.search(NO, text.lower()):
         if draft:                                # we are still collecting details
@@ -102,7 +105,12 @@ def next_question(state, tms):
         if not good:
             return [say(state, "bad_pincode")]
     state["confirming"] = True
-    summary = TEXT[state["language"]][draft["action"]].format(**draft)
+    values = dict(draft)
+    if draft["action"] == "reattempt":
+        # show the day name too: a bare date is easy to misread
+        day = datetime.fromisoformat(draft["date"]).strftime("%A")
+        values["date"] = f"{draft['date']} ({day})"
+    summary = TEXT[state["language"]][draft["action"]].format(**values)
     return [say(state, "confirm", summary=summary)]
 
 
