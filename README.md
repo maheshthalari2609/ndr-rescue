@@ -4,7 +4,7 @@ A WhatsApp-style agent that rescues failed cash-on-delivery shipments and writes
 
 - Live demo: https://ndr-rescue-s3hr.onrender.com
 - Ops console: https://ndr-rescue-s3hr.onrender.com/ops
-- Test login: the console password is given in the submission form (not stored in this public repo).
+- Test login for the ops console: password `ndr-demo-2026` (a demo-only password for sandbox data).
 - Free hosting sleeps when idle, so the first request can take about a minute.
 
 Try it: open the demo, click **Start chat**, type `kal subah`, then `haan`.

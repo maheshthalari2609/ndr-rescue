@@ -21,6 +21,20 @@
 | `web/reminders.py` | One reminder, then hand to ops |
 | `web/models.py` | One row per conversation: state, messages, timeline |
 
+## Data model
+One table, `Conversation`, one row per chat. One shipment can have several rows.
+
+| Field | Holds |
+|---|---|
+| `id` | Chat number |
+| `state` (JSON) | `awb`, `ndr_id`, `reason`, `status`, `language`, `brand`, `draft` (details being collected), `confirming`, `reminded`, `auto` |
+| `tms_api_key` | Sandbox key this chat writes with |
+| `messages` (JSON) | The chat, with phone numbers and addresses hidden |
+| `events` (JSON) | Timeline entries `{at, text}` |
+| `created`, `resolved_at` | Used for time to resolve |
+
+Statuses: `open`, `resolved`, `needs_ops`, `human`, `closed`, `opted_out`. The shipment timeline joins all rows with the same `awb`.
+
 ## Decisions and trade-offs
 - **Rules, not an LLM:** predictable, free, and no customer data leaves the server. Unusual phrasing is asked again.
 - **Confirm before booking, address change or return:** one extra message prevents wrong writes. STOP acts at once.
