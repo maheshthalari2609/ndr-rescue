@@ -3,10 +3,11 @@ import hmac
 from statistics import median
 
 from django.conf import settings
+from django.core import signing
 from django.shortcuts import get_object_or_404, redirect, render
 
 from .models import Conversation
-from .reminders import remind_if_due
+from .reminders import is_due, remind_if_due
 
 RESCUE = ("reattempt", "address_update", "prepaid")     # a return is not a rescue
 STATUSES = ["open", "resolved", "needs_ops", "human", "closed", "opted_out"]
@@ -50,7 +51,8 @@ def listing(request):
     if not logged_in(request):
         return redirect("/ops/login")
     for c in Conversation.objects.all():
-        remind_if_due(c.id)
+        if is_due(c):
+            remind_if_due(c.id)
     rows = list(Conversation.objects.order_by("-id"))
     status = request.GET.get("status", "")
     brand = request.GET.get("brand", "")
@@ -80,4 +82,5 @@ def detail(request, number):
     timeline = sorted(
         (e for c in Conversation.objects.all() if c.state["awb"] == chat.state["awb"]
          for e in c.events), key=lambda e: e["at"])
-    return render(request, "detail.html", {"chat": chat, "timeline": timeline})
+    link = "/c/" + signing.dumps(chat.id, salt="chat-link")
+    return render(request, "detail.html", {"chat": chat, "timeline": timeline, "link": link})

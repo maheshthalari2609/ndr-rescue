@@ -1,5 +1,7 @@
 from unittest.mock import patch
 
+from unittest import mock
+from django.core import signing
 from django.test import TestCase, override_settings
 from web.models import Conversation
 from web.reminders import remind_if_due
@@ -78,3 +80,22 @@ class PrivacyTests(TestCase):
         self.assertEqual(mask_customer("yes", "ADDRESS_ISSUE"), "yes")
         shown = mask_reply("New address Flat 302, 560038", {"line1": "Flat 302", "pincode": "560038"})
         self.assertEqual(shown, "New address [HIDDEN], [HIDDEN]")
+
+
+@override_settings(CRON_TOKEN="secret", TMS_API_KEY="k", CONTACT_BATCH=2)
+class OutreachTests(TestCase):
+    def test_new_ndrs_are_contacted_once(self):
+        ndrs = [{"awb": f"A{i}", "ndr_id": f"N{i}", "reason_code": "COD_NOT_READY",
+                 "address": {"city": "x"}, "brand": "B"} for i in range(3)]
+        with mock.patch("web.outreach.TMSClient") as tms:
+            tms.return_value.list_ndr.side_effect = lambda: iter(ndrs)
+            self.assertEqual(self.client.get("/api/cron/contact").status_code, 404)
+            url = "/api/cron/contact?token=secret"
+            self.assertEqual(self.client.get(url).json()["started"], 2)
+            self.assertEqual(self.client.get(url).json()["started"], 1)
+            self.assertEqual(self.client.get(url).json()["started"], 0)
+        chat = Conversation.objects.first()
+        link = "/c/" + signing.dumps(chat.id, salt="chat-link")
+        self.assertContains(self.client.get(link), "history")
+        self.assertEqual(self.client.get("/api/chat/poll").status_code, 200)
+        self.assertEqual(self.client.get("/c/forged").status_code, 404)

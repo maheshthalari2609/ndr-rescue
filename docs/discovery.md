@@ -39,7 +39,7 @@ The console's "rescued %" counts fixes saved to the TMS, not parcels delivered. 
 |---|---|
 | Real WhatsApp | The brief allows a web chat; the flow can be tested without it |
 | LLM for understanding | Rules are predictable and send no customer data outside; the cost is that unusual phrasing is missed |
-| Automatic outreach within 30 minutes | **Client asked for this; not built yet.** The demo starts a chat on request. Next step is a scheduled job that polls open NDRs, because the webhook drops events |
+| Sending the message to a phone | A scheduled job polls open NDRs and creates the chat, but real WhatsApp delivery is not connected. The demo cap is 100 chats, far below real volume |
 | Refunds and discounts | The agent must never promise them |
 | Voice calls | Bonus item, after the core works |
 

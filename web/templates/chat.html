@@ -16,6 +16,7 @@
 <input id="text" placeholder="Type a message" disabled>
 <button id="send" disabled>Send</button>
 <button id="start">Start chat</button>
+{{ history|json_script:"history" }}
 <script>
 const box = document.getElementById("box");
 const input = document.getElementById("text");
@@ -68,6 +69,14 @@ async function sendMessage() {
   await post("/api/chat/message", {text});
   send.disabled = false;
 }
+// opened from a customer link: show the messages already sent
+const history = JSON.parse(document.getElementById("history").textContent) || [];
+if (history.length) {
+  history.forEach(m => show(m.text, m.from === "customer" ? "me" : ""));
+  shown = history.filter(m => m.ops || m.reminder).length;
+  input.disabled = send.disabled = false;
+}
+
 send.onclick = sendMessage;
 input.onkeydown = e => { if (e.key === "Enter") sendMessage(); };
 </script>

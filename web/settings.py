@@ -33,6 +33,13 @@ REMIND_AFTER_SECONDS = int(os.environ.get("REMIND_AFTER_SECONDS", "120"))
 # Price of one outgoing message in rupees. The web chat costs nothing.
 MESSAGE_COST_INR = float(os.environ.get("MESSAGE_COST_INR", "0"))
 
+# Automatic contact: the scheduler must send this token
+CRON_TOKEN = os.environ.get("CRON_TOKEN", "")
+CONTACT_BATCH = int(os.environ.get("CONTACT_BATCH", "5"))        # new chats per run
+MAX_AUTO_CHATS = int(os.environ.get("MAX_AUTO_CHATS", "100"))
+# these customers were not on the page, so give them longer before the reminder
+AUTO_REMIND_AFTER_SECONDS = int(os.environ.get("AUTO_REMIND_AFTER_SECONDS", "7200"))
+
 # The test hooks only work when this flag is set
 EVAL_HOOKS = os.environ.get("EVAL_HOOKS") == "1"
 TMS_API_KEY = os.environ.get("TMS_API_KEY", "")

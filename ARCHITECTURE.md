@@ -17,6 +17,7 @@
 | `agent/privacy.py` | Hides phone numbers and addresses |
 | `web/views.py` | Chat API and the judges' test hooks |
 | `web/console.py` | Ops console and metrics |
+| `web/outreach.py` | Scheduled job: new chats for new NDRs |
 | `web/reminders.py` | One reminder, then hand to ops |
 | `web/models.py` | One row per conversation: state, messages, timeline |
 
@@ -28,4 +29,4 @@
 - **Polling instead of webhooks:** the TMS engineer said the webhook drops events.
 
 ## For a real rollout
-A scheduled job to contact new NDRs, real WhatsApp, delivery-status tracking for RTO rate, and per-person ops logins.
+Real WhatsApp, a queue to contact every NDR at full volume, delivery-status tracking for RTO rate, and per-person ops logins.

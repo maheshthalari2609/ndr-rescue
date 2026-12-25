@@ -4,6 +4,7 @@ td,th{border-bottom:1px solid #ddd;padding:8px;text-align:left}input,select,butt
 .card{display:inline-block;border:1px solid #ddd;border-radius:8px;padding:10px 16px;margin:0 8px 8px 0}.wrap{overflow-x:auto}</style><title>Chat {{ chat.id }}</title>
 <p><a href="/ops">Back to list</a> | <a href="/ops/{{ chat.id }}">Refresh</a></p>
 <h2>{{ chat.state.brand }} - {{ chat.state.awb }} ({{ chat.state.status }})</h2>
+<p><a href="{{ link }}" target="_blank">Open the customer's view (demo link)</a></p>
 <h3>Conversation</h3>
 {% for m in chat.messages %}<p><b>{% if m.ops %}ops{% else %}{{ m.from }}{% endif %}:</b> {{ m.text }}</p>{% endfor %}
 {% if chat.state.status == "human" %}

@@ -16,7 +16,9 @@ def is_due(chat):
     if chat.state["status"] != "open" or not chat.events:
         return False
     last = datetime.fromisoformat(chat.events[-1]["at"])
-    return timezone.now() - last >= timedelta(seconds=settings.REMIND_AFTER_SECONDS)
+    wait = (settings.AUTO_REMIND_AFTER_SECONDS if chat.state.get("auto")
+            else settings.REMIND_AFTER_SECONDS)
+    return timezone.now() - last >= timedelta(seconds=wait)
 
 
 def remind_if_due(number):

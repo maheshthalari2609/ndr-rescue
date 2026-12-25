@@ -34,7 +34,7 @@ On 24 Dec all 279 sample conversations with customer replies reached the expecte
 | M4 Write-back and timeline | Done |
 | M5 Ops console | Done: filters, chat view, takeover, metrics |
 | M6 Safety | Done: phone numbers and addresses hidden in stored chats and timeline, no third-party AI, no promises, STOP |
-| Contact every NDR within 30 minutes (client brief) | Not built: chats start on request |
+| Contact every NDR within 30 minutes (client brief) | Partly: a scheduler creates chats for new NDRs (5 per run, 100 cap). Web demo only, nothing is sent to a phone; open a chat from the console's customer link |
 | G1 Eval harness and cost | `evaluate.py`; console shows cost per rescue = agent messages x `MESSAGE_COST_INR` / rescued (0 for web chat; hosting not included) |
 | G2 Per-brand settings | `agent/brands.py`: tone, allowed actions, languages. Only tone differs for the demo brands (boAt, Sugar Cosmetics) |
 

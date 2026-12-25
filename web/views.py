@@ -1,17 +1,20 @@
+import hmac
 import json
 
 from django.conf import settings
+from django.core import signing
 from django.http import Http404, JsonResponse
 from django.shortcuts import get_object_or_404, render
 from django.utils import timezone
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_POST
 
-from agent.conversation import reply, start
+from agent.conversation import reply
 from agent.privacy import mask_customer, mask_reply
 from agent.tms import TMSClient, TMSError
 
 from .models import Conversation
+from .outreach import contact_new_ndrs, new_conversation
 from .reminders import remind_if_due
 
 
@@ -48,14 +51,7 @@ def open_conversation(api_key, awb=None):
         return JsonResponse({"error": "no open NDR found"}, status=404)
     except TMSError:
         return JsonResponse({"error": "TMS is not responding, try again"}, status=502)
-    state, texts = start(ndr)
-    conversation = Conversation(
-        state=state, tms_api_key=api_key,
-        messages=[{"from": "agent", "text": t} for t in texts])
-    conversation.log("Conversation started, reason: " + state["reason"])
-    for t in texts:
-        conversation.log("Agent: " + t)
-    conversation.save()
+    conversation, texts = new_conversation(api_key, ndr)
     return answer(conversation, texts)
 
 
@@ -113,6 +109,31 @@ def chat_poll(request):
     conversation.refresh_from_db()
     return answer(conversation, [m["text"] for m in conversation.messages
                                  if m.get("ops") or m.get("reminder")])
+
+
+# ---- automatic contact ----
+def customer_link(request, token):
+    """The personal link a customer would get. It opens their own chat."""
+    try:
+        number = signing.loads(token, salt="chat-link", max_age=7 * 24 * 3600)
+    except signing.BadSignature:
+        raise Http404
+    conversation = get_object_or_404(Conversation, id=number)
+    response = render(request, "chat.html", {"history": conversation.messages})
+    response.set_signed_cookie("chat", str(number), httponly=True, samesite="Strict")
+    return response
+
+
+def cron_contact(request):
+    """Called by the scheduler. Needs the secret token."""
+    token = request.GET.get("token", "").encode()
+    if not settings.CRON_TOKEN or not hmac.compare_digest(token, settings.CRON_TOKEN.encode()):
+        raise Http404
+    try:
+        started = contact_new_ndrs(settings.TMS_API_KEY)
+    except TMSError:
+        return JsonResponse({"error": "TMS is not responding"}, status=502)
+    return JsonResponse({"started": started})
 
 
 # ---- test hooks used by the judges ----
