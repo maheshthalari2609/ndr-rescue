@@ -101,6 +101,9 @@ def understand(message, today=None):
         return {"action": "rto"}
     if has(text.replace("ordered online", " "), PREPAID):
         return {"action": "prepaid"}
+    # many people send just the address, without ever writing the word "address"
+    if re.search(r"(?<!\d)\d{6}(?!\d)", text) and re.search(r"[^\W\d]{3}", text):
+        return find_address(message)
     day = find_day(text, today)
     slot = next((s for s, pattern in SLOTS.items() if re.search(pattern, text)), None)
     # "What is the score today?" mentions a day but is not a booking
